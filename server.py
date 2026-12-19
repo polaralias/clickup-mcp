@@ -2363,7 +2363,12 @@ runtime_config = _resolve_runtime_config()
 client = ClickUpClient(_clickup_token(), timeout_ms=int(_runtime_env("CLICKUP_HTTP_TIMEOUT_MS", default="30000") or "30000"))
 runtime = ClickUpRuntime(client, manifest, runtime_config)
 api_keys = _load_api_keys()
-auth = StaticApiKeyVerifier(api_keys=api_keys, base_url=_runtime_env("BASE_URL")) if api_keys else None
+if _runtime_env("MCP_AUTH_MODE") == "google-oauth":
+    from mcp_oauth import build_google_mcp_auth
+
+    auth = build_google_mcp_auth("clickup-mcp")
+else:
+    auth = StaticApiKeyVerifier(api_keys=api_keys, base_url=_runtime_env("BASE_URL")) if api_keys else None
 server = FastMCP("clickup-mcp", auth=auth)
 mcp = server
 _register_tools(server, runtime, manifest)
